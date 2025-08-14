@@ -1,6 +1,7 @@
 services:
     node:
         image: 'node:24-alpine'
+        restart: always
         working_dir: /home/node/app
         environment:
             - NODE_ENV=development
@@ -11,3 +12,19 @@ services:
             - '3000:3000'
 
         command: 'sh -c "npm install && node index.js"'
+    mysqlDB:
+        image: mysql:9
+        restart: always
+        environment:
+            - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+            - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+            - MYSQL_USER=${MYSQL_USER}
+        volumes:
+            - mysqldb_data:/var/lib/mysql
+    adminer:
+        image: adminer:5
+        restart: always
+        ports:
+            - 8080:8080
+volumes:
+    mysqldb_data:
