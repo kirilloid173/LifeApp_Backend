@@ -1,15 +1,27 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
 
 const app = express();
 dotenv.config();
-
+app.use(
+    cors({
+        origin: 'http://localhost:5173',
+        credentials: true,
+    })
+);
+app.use(cookieParser());
 const port = 3000;
 
-app.get('/getInfoUser', (req, res) => {
-    res.send('Test work man');
-    console.log('Data is senden');
-    console.log('Name DB is -> ', process.env.MYSQL_DATABASE);
+app.get('/checkAuthUser', (req, res) => {
+    const requestResult = req.cookies.uuid_user;
+
+    if (!requestResult) {
+        return res.status(401).json({ error: true });
+    } else if (requestResult) {
+        return res.status(200).json({ error: false });
+    }
 });
 
 app.listen(port, () => {
