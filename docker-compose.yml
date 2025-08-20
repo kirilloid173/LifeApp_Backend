@@ -1,17 +1,4 @@
 services:
-    node:
-        image: 'node:24-alpine'
-        restart: always
-        working_dir: /home/node/app
-        environment:
-            - NODE_ENV=development
-        volumes:
-            - ./:/home/node/app
-            - /home/node/app/node_modules
-        ports:
-            - '3000:3000'
-
-        command: 'sh -c "npm install && node index.js"'
     mysqlDB:
         image: mysql:9
         restart: always
@@ -21,6 +8,32 @@ services:
             - MYSQL_USER=${MYSQL_USER}
         volumes:
             - mysqldb_data:/var/lib/mysql
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'mysqladmin ping -h 127.0.0.1 -u root -p ${MYSQL_ROOT_PASSWORD} --silent',
+                ]
+            interval: 15s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
+    node:
+        image: 'node:24-alpine'
+        restart: always
+        working_dir: /home/node/app
+        depends_on:
+            mysqlDB:
+                condition: service_healthy
+        environment:
+            - NODE_ENV=development
+        volumes:
+            - ./:/home/node/app
+            - /home/node/app/node_modules
+        ports:
+            - '3000:3000'
+
+        command: 'sh -c "npm install && node index.js"'
     adminer:
         image: adminer:5
         restart: always
