@@ -8,6 +8,7 @@ services:
             - MYSQL_USER=${MYSQL_USER}
         volumes:
             - mysqldb_data:/var/lib/mysql
+            - ./initdb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
         healthcheck:
             test:
                 [
