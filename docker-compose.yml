@@ -28,6 +28,7 @@ services:
                 condition: service_healthy
         environment:
             - NODE_ENV=development
+            - TZ=Europe/Moscow
         volumes:
             - ./:/home/node/app
             - /home/node/app/node_modules
