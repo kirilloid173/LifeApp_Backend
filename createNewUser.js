@@ -1,6 +1,6 @@
 import { formDate } from './formDate.js';
 import bcrypt from 'bcrypt';
-async function createNewUser(state, keyConnectToDB, dataInputs) {
+async function createNewUser(state, keyConnectToDB, dataInputs, res) {
     if (state) {
         // state = true, if all validation (login, password) is ok
         const key = keyConnectToDB;
@@ -18,6 +18,11 @@ async function createNewUser(state, keyConnectToDB, dataInputs) {
                 createNewUser();
             } else {
                 console.log('That user is already exist in DB, cancel');
+                return res.status(409).json({
+                    statusCreated: false,
+                    error: true,
+                    typeError: 'already_exist',
+                });
             }
         }
 
@@ -34,8 +39,14 @@ async function createNewUser(state, keyConnectToDB, dataInputs) {
                 );
                 console.log('length date -> ', nowTime.length);
                 console.log('New user success added to DB!');
+                return res
+                    .status(200)
+                    .json({ statusCreated: true, error: false });
             } catch (error) {
                 console.log('Error, cannot created new user -> ', error);
+                return res
+                    .status(400)
+                    .json({ error: true, typeError: 'unknown_error' });
             }
         }
     }

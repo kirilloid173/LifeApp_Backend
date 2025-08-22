@@ -44,7 +44,8 @@ app.post('/regNewUser', (req, res) => {
     createNewUser(
         validateDate(data.loginUser, data.passwordUser),
         connect,
-        data
+        data,
+        res
     );
 });
 
