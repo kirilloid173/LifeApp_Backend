@@ -16,13 +16,13 @@ CREATE TABLE `users` (
   `id` int NOT NULL AUTO_INCREMENT,
   `login` varchar(30) COLLATE utf8mb4_general_ci NOT NULL,
   `password` varchar(128) COLLATE utf8mb4_general_ci NOT NULL,
-  `date` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `date` varchar(35) COLLATE utf8mb4_general_ci NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 TRUNCATE `users`;
 
 CREATE USER 'reader'@'%' IDENTIFIED BY 'scp173'; /* Don`t forget change password in prod (For me) */
-GRANT ALL PRIVILEGES ON life_app.* TO 'reader'@'%';
+GRANT SELECT ON life_app.* TO 'reader'@'%';
 
 FLUSH PRIVILEGES;
 -- 2025-08-21 11:43:16 UTC

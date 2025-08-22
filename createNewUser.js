@@ -1,4 +1,5 @@
 import { formDate } from './formDate.js';
+import bcrypt from 'bcrypt';
 async function createNewUser(state, keyConnectToDB, dataInputs) {
     if (state) {
         // state = true, if all validation (login, password) is ok
@@ -22,10 +23,16 @@ async function createNewUser(state, keyConnectToDB, dataInputs) {
 
         async function createNewUser() {
             try {
+                const hashPassword = await bcrypt.hash(
+                    dataInputs.passwordUser,
+                    10
+                );
+                console.log(hashPassword.length);
                 await key.query(
                     'INSERT INTO users (login, password, date) VALUES (?, ?, ?)',
-                    [dataInputs.loginUser, dataInputs.passwordUser, nowTime]
+                    [dataInputs.loginUser, hashPassword, nowTime]
                 );
+                console.log('length date -> ', nowTime.length);
                 console.log('New user success added to DB!');
             } catch (error) {
                 console.log('Error, cannot created new user -> ', error);
