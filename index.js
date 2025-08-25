@@ -42,7 +42,7 @@ app.post('/regNewUser', (req, res) => {
     // console.log(data.loginUser);
     // console.log(data.passwordUser);
     createNewUser(
-        validateDate(data.loginUser, data.passwordUser),
+        validateDate(data.loginUser, data.passwordInputUser),
         connect,
         data,
         res

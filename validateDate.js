@@ -5,15 +5,15 @@ function validateLogin(loginInput) {
     return true;
 }
 
-function validatePassword(passwordInput) {
-    if (passwordInput.length === 0) return false;
-    if (!(passwordInput.length >= 1 && passwordInput.length <= 128))
+function validatePassword(passwordInputUser) {
+    if (passwordInputUser.length === 0) return false;
+    if (!(passwordInputUser.length >= 1 && passwordInputUser.length <= 128))
         return false;
     return true;
 }
 
-function validateDate(loginInput, passwordInput) {
-    if (validateLogin(loginInput) && validatePassword(passwordInput)) {
+function validateDate(loginInput, passwordInputUser) {
+    if (validateLogin(loginInput) && validatePassword(passwordInputUser)) {
         return true;
     }
     return false;

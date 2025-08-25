@@ -14,8 +14,9 @@ USE `life_app`;
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `login` varchar(30) COLLATE utf8mb4_general_ci NOT NULL,
-  `password` varchar(128) COLLATE utf8mb4_general_ci NOT NULL,
+  `login` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `passwordHash` varchar(60) COLLATE utf8mb4_general_ci NOT NULL,
+  `uuidUser` varchar(36) COLLATE utf8mb4_general_ci NOT NULL,
   `date` varchar(35) COLLATE utf8mb4_general_ci NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
