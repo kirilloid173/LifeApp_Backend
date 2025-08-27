@@ -4,9 +4,9 @@ async function checkCorrectToken(tokenUser, connect) {
         [tokenUser]
     );
     if (rows.length !== 0) {
-        console.log('USER IS YES');
+        return true;
     } else {
-        console.log('USER IS NO');
+        return false;
     }
 }
 export { checkCorrectToken };

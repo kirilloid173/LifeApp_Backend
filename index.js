@@ -30,12 +30,15 @@ const port = 3000;
 
 app.get('/checkAuthUser', (req, res) => {
     const requestResult = req.cookies.userAuthToken;
-    console.log(req.cookies);
     if (!requestResult) {
         return res.status(401).json({ error: true });
     } else if (requestResult) {
-        checkCorrectToken(req.cookies.userAuthToken, connect); // Check uuid from db and cookie
-        return res.status(200).json({ statusAuth: true });
+        if (checkCorrectToken(req.cookies.userAuthToken, connect)) {
+            return res.status(200).json({ statusAuth: true });
+        } // Check uuid from db and cookie
+        else {
+            return res.status(404).json({ statusAuth: false });
+        }
     }
 });
 
@@ -47,6 +50,18 @@ app.post('/regNewUser', (req, res) => {
         data,
         res
     );
+});
+
+app.post('/deleteTokenAuth', (req, res) => {
+    res.clearCookie('userAuthToken', {
+        httpOnly: true,
+        secure: true,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        sameSite: 'none',
+        path: '/',
+    });
+    return res.status(200).json({ statusDeleted: true });
+    // Don`t forget make try/catch (message for me)
 });
 
 app.listen(port, () => {

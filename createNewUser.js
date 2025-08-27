@@ -43,7 +43,9 @@ async function createNewUser(state, keyConnectToDB, dataInputs, res) {
                     secure: true,
                     maxAge: 7 * 24 * 60 * 60 * 1000,
                     sameSite: 'none',
+                    path: '/',
                 });
+                // Don`t forget make try/catch (message for me)
                 return res
                     .status(200)
                     .json({ statusCreated: true, error: false });
