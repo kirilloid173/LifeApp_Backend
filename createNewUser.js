@@ -32,18 +32,17 @@ async function createNewUser(state, keyConnectToDB, dataInputs, res) {
                     dataInputs.passwordInputUser,
                     10
                 );
-                const uuidUser = uuidv4();
+                const newUuid = uuidv4();
                 await key.query(
                     'INSERT INTO users (login, passwordHash, uuidUser, date) VALUES (?, ?, ?, ?)',
-                    [dataInputs.loginUser, hashPassword, uuidUser, nowTime]
+                    [dataInputs.loginUser, hashPassword, newUuid, nowTime]
                 );
                 console.log('New user success added to DB!');
-                console.log('password hash length -> ', hashPassword.length);
-                console.log('uuid hash length -> ', uuidUser.length);
-                res.cookie('userAuthToken', uuidUser, {
+                res.cookie('userAuthToken', newUuid, {
                     httpOnly: true,
-                    secure: false, // Don`t forget change to true (HTTPS)
+                    secure: true,
                     maxAge: 7 * 24 * 60 * 60 * 1000,
+                    sameSite: 'none',
                 });
                 return res
                     .status(200)
