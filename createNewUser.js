@@ -1,15 +1,14 @@
 import { formDate } from './formDate.js';
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
-async function createNewUser(state, keyConnectToDB, dataInputs, res) {
-    if (state) {
-        // state = true, if all validation (login, password) is ok
-        const key = keyConnectToDB;
+async function createNewUser(resultValidate, connect, dataInputs, res) {
+    if (resultValidate) {
+        // true, if all validation (login, password) is ok
         const nowTime = formDate(new Date());
         checkAuthUser();
 
         async function checkAuthUser() {
-            const [rows] = await key.query(
+            const [rows] = await connect.query(
                 'SELECT id FROM users WHERE login = ? LIMIT 1',
                 [dataInputs.loginUser]
             );
@@ -33,8 +32,8 @@ async function createNewUser(state, keyConnectToDB, dataInputs, res) {
                     10
                 );
                 const newUuid = uuidv4();
-                await key.query(
-                    'INSERT INTO users (login, passwordHash, uuidUser, date) VALUES (?, ?, ?, ?)',
+                await connect.query(
+                    'INSERT INTO users (login, password_hash, uuid_user, date) VALUES (?, ?, ?, ?)',
                     [dataInputs.loginUser, hashPassword, newUuid, nowTime]
                 );
                 console.log('New user success added to DB!');

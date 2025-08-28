@@ -5,6 +5,7 @@ import connectionToDB from './connectionToDB.js';
 import { validateDate } from './validateDate.js';
 import { createNewUser } from './createNewUser.js';
 import { checkCorrectToken } from './checkCorrectToken.js';
+import { checkLoginForm } from './checkLoginForm.js';
 const app = express();
 
 const connect = connectionToDB();
@@ -43,11 +44,11 @@ app.get('/checkAuthUser', (req, res) => {
 });
 
 app.post('/regNewUser', (req, res) => {
-    const data = req.body;
+    const dataReg = req.body;
     createNewUser(
-        validateDate(data.loginUser, data.passwordInputUser),
+        validateDate(dataReg.loginUser, dataReg.passwordInputUser),
         connect,
-        data,
+        dataReg,
         res
     );
 });
@@ -62,6 +63,17 @@ app.post('/deleteTokenAuth', (req, res) => {
     });
     return res.status(200).json({ statusDeleted: true });
     // Don`t forget make try/catch (message for me)
+});
+
+app.post('/checkLoginForm', (req, res) => {
+    const dataLogin = req.body;
+    checkLoginForm(
+        validateDate(dataLogin.login, dataLogin.password),
+        connect,
+        dataLogin.login,
+        dataLogin.password,
+        res
+    );
 });
 
 app.listen(port, () => {
