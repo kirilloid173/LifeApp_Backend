@@ -6,6 +6,7 @@ import { validateDate } from './validateDate.js';
 import { createNewUser } from './createNewUser.js';
 import { checkCorrectToken } from './checkCorrectToken.js';
 import { checkLoginForm } from './checkLoginForm.js';
+import { searchUser } from './searchUser.js';
 const app = express();
 
 const connect = connectionToDB();
@@ -50,11 +51,11 @@ app.get('/checkAuthUser', async (req, res) => {
 });
 
 app.post('/regNewUser', (req, res) => {
-    const dataReg = req.body;
+    const data = req.body;
     createNewUser(
-        validateDate(dataReg.loginUser, dataReg.passwordInputUser),
+        validateDate(data.loginUser, data.passwordInputUser),
         connect,
-        dataReg,
+        data,
         res
     );
 });
@@ -72,14 +73,23 @@ app.post('/deleteTokenAuth', (req, res) => {
 });
 
 app.post('/checkLoginForm', (req, res) => {
-    const dataLogin = req.body;
+    const data = req.body;
     checkLoginForm(
-        validateDate(dataLogin.login, dataLogin.password),
+        validateDate(data.login, data.password),
         connect,
-        dataLogin.login,
-        dataLogin.password,
+        data.login,
+        data.password,
         res
     );
+});
+
+app.post('/findUser', (req, res) => {
+    const data = req.body;
+    if (data.login.length > 0 && data.login.length <= 20) {
+        searchUser(data.login, connect);
+    } else {
+        return res.status(400);
+    }
 });
 
 app.listen(port, () => {
