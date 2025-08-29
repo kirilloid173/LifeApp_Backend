@@ -29,13 +29,19 @@ app.use(express.json());
 
 const port = 3000;
 
-app.get('/checkAuthUser', (req, res) => {
+app.get('/checkAuthUser', async (req, res) => {
     const requestResult = req.cookies.userAuthToken;
     if (!requestResult) {
         return res.status(401).json({ error: true });
-    } else if (requestResult) {
-        if (checkCorrectToken(req.cookies.userAuthToken, connect)) {
-            return res.status(200).json({ statusAuth: true });
+    } else {
+        const resultCheck = await checkCorrectToken(
+            req.cookies.userAuthToken,
+            connect
+        );
+        if (resultCheck.error === false && resultCheck.login) {
+            return res
+                .status(200)
+                .json({ statusAuth: true, loginAuth: resultCheck.login });
         } // Check uuid from db and cookie
         else {
             return res.status(404).json({ statusAuth: false });

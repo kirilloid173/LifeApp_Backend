@@ -1,12 +1,12 @@
 async function checkCorrectToken(tokenUser, connect) {
     const [rows] = await connect.query(
-        'SELECT uuid_user FROM users WHERE uuid_user = ? LIMIT 1',
+        'SELECT uuid_user, login FROM users WHERE uuid_user = ? LIMIT 1',
         [tokenUser]
     );
-    if (rows.length !== 0) {
-        return true;
+    if (rows.length === 1) {
+        return { error: false, login: rows[0].login };
     } else {
-        return false;
+        return { error: true };
     }
 }
 export { checkCorrectToken };
