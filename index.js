@@ -83,12 +83,15 @@ app.post('/checkLoginForm', (req, res) => {
     );
 });
 
-app.post('/findUser', (req, res) => {
+app.post('/findUser', async (req, res) => {
     const data = req.body;
     if (data.login.length > 0 && data.login.length <= 20) {
-        searchUser(data.login, connect);
-    } else {
-        return res.status(400);
+        const resultSearch = await searchUser(data.login, connect);
+        if (resultSearch && resultSearch.length) {
+            res.status(200).json({ resultSearch });
+        } else {
+            return res.status(404).json({});
+        }
     }
 });
 

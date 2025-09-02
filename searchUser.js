@@ -3,7 +3,7 @@ async function searchUser(login, connect) {
         'SELECT login FROM users WHERE login LIKE ? LIMIT 10',
         [`${login}%`]
     );
-    console.log(rows);
+    return rows;
 }
 
 export { searchUser };
