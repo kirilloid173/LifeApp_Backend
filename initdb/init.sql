@@ -22,6 +22,23 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 TRUNCATE `users`;
 
+DROP TABLE IF EXISTS `chats`;
+CREATE TABLE `chats` (
+  `chat_id` int NOT NULL AUTO_INCREMENT PRIMARY KEY
+) ENGINE=InnoDB;
+TRUNCATE `chats`;
+
+DROP TABLE IF EXISTS `messages`;
+CREATE TABLE `messages` (
+  `id` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `chat_id` int NOT NULL,
+  `sender_id` int NOT NULL,
+  `message` varchar(1000) COLLATE 'utf8mb4_general_ci' NOT NULL,
+  `created` timestamp NOT NULL ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (chat_id) REFERENCES chats(chat_id)
+) ENGINE=InnoDB COLLATE 'utf8mb4_general_ci';
+TRUNCATE `messages`;
+
 CREATE USER 'reader'@'%' IDENTIFIED BY 'scp173'; /* Don`t forget change password in prod (For me) */
 GRANT SELECT ON life_app.* TO 'reader'@'%';
 

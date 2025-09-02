@@ -85,8 +85,12 @@ app.post('/checkLoginForm', (req, res) => {
 
 app.post('/findUser', async (req, res) => {
     const data = req.body;
-    if (data.login.length > 0 && data.login.length <= 20) {
-        const resultSearch = await searchUser(data.login, connect);
+    if (data.loginInSearch.length > 0 && data.loginInSearch.length <= 20) {
+        const resultSearch = await searchUser(
+            data.loginInSearch,
+            data.loginOfUser,
+            connect
+        );
         if (resultSearch && resultSearch.length) {
             res.status(200).json({ resultSearch });
         } else {
