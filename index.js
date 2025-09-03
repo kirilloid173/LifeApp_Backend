@@ -2,11 +2,12 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import connectionToDB from './connectionToDB.js';
-import { validateDate } from './validateDate.js';
+import { validateDate } from './validateLoginData.js';
 import { createNewUser } from './createNewUser.js';
 import { checkCorrectToken } from './checkCorrectToken.js';
 import { checkLoginForm } from './checkLoginForm.js';
 import { searchUser } from './searchUser.js';
+import { checkExistChat } from './checkExistChat.js';
 const app = express();
 
 const connect = connectionToDB();
@@ -96,6 +97,25 @@ app.post('/findUser', async (req, res) => {
         } else {
             return res.status(404).json({});
         }
+    }
+});
+
+app.post('/sendMessage', async (req, res) => {
+    const tokenAuthorMessage = req.cookies.userAuthToken;
+    const data = req.body;
+    if ((data.withWhoChat && data.messageText, tokenAuthorMessage)) {
+        const resultCreatedChat = checkExistChat(
+            tokenAuthorMessage,
+            data.withWhoChat,
+            data.messageText,
+            connect
+        );
+        if (resultCreatedChat) {
+            res.status(200).json({});
+        }
+    } else {
+        // Cannot create chat
+        res.status(400).json({});
     }
 });
 

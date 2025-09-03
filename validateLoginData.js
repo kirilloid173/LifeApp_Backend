@@ -1,6 +1,6 @@
 function validateLogin(loginInput) {
     if (loginInput.length === 0) return false;
-    if (!/^[A-Za-z]+$/.test(loginInput)) return false;
+    if (!/^[A-Za-z0-9]+$/.test(loginInput)) return false;
     if (!(loginInput.length >= 1 && loginInput.length <= 20)) return false;
     return true;
 }

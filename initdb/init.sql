@@ -14,30 +14,32 @@ USE `life_app`;
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `login` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
-  `password_hash` varchar(60) COLLATE utf8mb4_general_ci NOT NULL,
-  `uuid_user` varchar(36) COLLATE utf8mb4_general_ci NOT NULL,
-  `date` varchar(35) COLLATE utf8mb4_general_ci NOT NULL,
+  `login` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `password_hash` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `uuid_user` varchar(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `date` varchar(35) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-TRUNCATE `users`;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS `chats`;
 CREATE TABLE `chats` (
-  `chat_id` int NOT NULL AUTO_INCREMENT PRIMARY KEY
-) ENGINE=InnoDB;
-TRUNCATE `chats`;
+  `chat_id` int NOT NULL AUTO_INCREMENT,
+  `first_user_token` varchar(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `second_user_token` varchar(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  PRIMARY KEY (`chat_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS `messages`;
 CREATE TABLE `messages` (
-  `id` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `id` int NOT NULL AUTO_INCREMENT,
   `chat_id` int NOT NULL,
-  `sender_id` int NOT NULL,
-  `message` varchar(1000) COLLATE 'utf8mb4_general_ci' NOT NULL,
-  `created` timestamp NOT NULL ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (chat_id) REFERENCES chats(chat_id)
-) ENGINE=InnoDB COLLATE 'utf8mb4_general_ci';
-TRUNCATE `messages`;
+  `sender_uuid` varchar(36) NOT NULL,
+  `message` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `date` varchar(35) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `chat_id` (`chat_id`),
+  CONSTRAINT `messages_ibfk_1` FOREIGN KEY (`chat_id`) REFERENCES `chats` (`chat_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE USER 'reader'@'%' IDENTIFIED BY 'scp173'; /* Don`t forget change password in prod (For me) */
 GRANT SELECT ON life_app.* TO 'reader'@'%';
