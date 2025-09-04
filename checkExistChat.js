@@ -7,9 +7,14 @@ async function checkExistChat(
     messageText,
     connect
 ) {
+    const [uuidSecondUser] = await connect.query(
+        'SELECT uuid_user FROM users WHERE login = ? LIMIT 1',
+        [withWho]
+    );
+
     const [rows] = await connect.query(
         'SELECT chat_id FROM chats WHERE first_user_token = ? AND second_user_token = ? LIMIT 1',
-        [tokenAuthorMessage, withWho]
+        [tokenAuthorMessage, uuidSecondUser[0].uuid_user]
     );
 
     if (!rows.length) {
@@ -20,6 +25,9 @@ async function checkExistChat(
             connect
         );
     }
+    // else {
+    //     // console.log('Chat not created, already exist');
+    // }
 }
 
 function validateAndCorrectData(

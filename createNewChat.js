@@ -15,15 +15,14 @@ async function createNewChat(
             'INSERT INTO chats (first_user_token, second_user_token) VALUES (?, ?)',
             [tokenAuthorMessage, rows[0].uuid_user]
         );
-        console.log(rows[0].uuid_user);
-        // if (result.affectedRows === 1) {
-        //     const nowTime = formDate(new Date());
-        //     await connect.query(
-        //         'INSERT INTO messages (chat_id, sender_uuid, message, date) VALUES (?, ?, ?, ?)',
-        //         [result.insertId, tokenAuthorMessage, messageText, nowTime]
-        //     );
-        // }
-        // ДОДЕЛАТЬ
+        if (result.affectedRows === 1) {
+            const nowTime = formDate(new Date());
+            console.log(nowTime);
+            await connect.query(
+                'INSERT INTO messages (chat_id, sender_uuid, message, date_time) VALUES (?, ?, ?, ?)',
+                [result.insertId, tokenAuthorMessage, messageText, nowTime]
+            );
+        }
     }
 }
 
