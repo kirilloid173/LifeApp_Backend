@@ -2,13 +2,31 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import connectionToDB from './connectionToDB.js';
+import https from 'https';
+import fs from 'fs';
+
 import { validateDate } from './validateLoginData.js';
 import { createNewUser } from './createNewUser.js';
 import { checkCorrectToken } from './checkCorrectToken.js';
 import { checkLoginForm } from './checkLoginForm.js';
 import { searchUser } from './searchUser.js';
 import { checkExistChat } from './checkExistChat.js';
+import { WebSocketServer } from 'ws';
 const app = express();
+
+const options = {
+    key: fs.readFileSync('./cert/localhost-key.pem'),
+    cert: fs.readFileSync('./cert/localhost.pem'),
+};
+
+const server = https.createServer(options, app);
+
+const socket = new WebSocketServer({ server });
+
+socket.on('connection', (ws) => {
+    console.log('ws is success');
+    ws.send('Hi broooo!');
+});
 
 const connect = connectionToDB();
 try {
@@ -28,8 +46,6 @@ app.use(
 
 app.use(cookieParser());
 app.use(express.json());
-
-const port = 3000;
 
 app.get('/checkAuthUser', async (req, res) => {
     const requestResult = req.cookies.userAuthToken;
@@ -119,6 +135,8 @@ app.post('/sendMessage', async (req, res) => {
     }
 });
 
-app.listen(port, () => {
+const port = 3000;
+
+server.listen(port, () => {
     console.log('Server is started and listen');
 });
