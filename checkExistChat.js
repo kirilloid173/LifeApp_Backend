@@ -1,6 +1,7 @@
 import { checkCorrectData } from './checkCorrectData.js';
 import { createNewChat } from './createNewChat.js';
 import { validateMessagesData } from './validateMessagesData.js';
+import { sendMessage } from './sendMessage.js';
 async function checkExistChat(
     tokenAuthorMessage,
     withWho,
@@ -12,34 +13,48 @@ async function checkExistChat(
         [withWho]
     );
 
-    const [rows] = await connect.query(
+    const [rowsChatId] = await connect.query(
         'SELECT chat_id FROM chats WHERE first_user_token = ? AND second_user_token = ? LIMIT 1',
         [tokenAuthorMessage, uuidSecondUser[0].uuid_user]
     );
-
-    if (!rows.length) {
+    if (!rowsChatId.length) {
+        // If chat not created, validate, correct data in DB and create new chat
         validateAndCorrectData(
             tokenAuthorMessage,
             withWho,
             messageText,
             connect
         );
+    } else {
+        // If chat already created, just send message
+        validateAndCorrectData(
+            tokenAuthorMessage,
+            withWho,
+            messageText,
+            connect,
+            'just_send_message',
+            rowsChatId[0].chat_id
+        );
     }
-    // else {
-    //     // console.log('Chat not created, already exist');
-    // }
 }
 
 function validateAndCorrectData(
     tokenAuthorMessage,
     withWho,
     messageText,
-    connect
+    connect,
+    type,
+    chatId = 0
 ) {
     if (
         validateMessagesData(tokenAuthorMessage, withWho, messageText) &&
         checkCorrectData(tokenAuthorMessage, withWho, connect)
     ) {
+        if (type && type === 'just_send_message' && chatId !== 0) {
+            if (sendMessage(chatId, tokenAuthorMessage, messageText, connect)) {
+                return true;
+            }
+        }
         try {
             createNewChat(tokenAuthorMessage, withWho, messageText, connect);
         } catch (error) {

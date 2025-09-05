@@ -121,18 +121,18 @@ app.post('/sendMessage', async (req, res) => {
     const tokenAuthorMessage = req.cookies.userAuthToken;
     const data = req.body;
     if ((data.withWhoChat && data.messageText, tokenAuthorMessage)) {
-        const resultCreatedChat = checkExistChat(
+        const resultCreatedChat = await checkExistChat(
             tokenAuthorMessage,
             data.withWhoChat,
             data.messageText,
             connect
         );
         if (resultCreatedChat) {
-            res.status(200).json({});
+            return res.status(200).json({});
         }
     } else {
         // Cannot create chat
-        res.status(400).json({});
+        return res.status(400).json({});
     }
 });
 
