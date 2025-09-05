@@ -17,7 +17,6 @@ async function createNewChat(
         );
         if (result.affectedRows === 1) {
             const nowTime = formDate(new Date());
-            console.log(nowTime);
             await connect.query(
                 'INSERT INTO messages (chat_id, sender_uuid, message, date_time) VALUES (?, ?, ?, ?)',
                 [result.insertId, tokenAuthorMessage, messageText, nowTime]

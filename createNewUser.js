@@ -16,7 +16,6 @@ async function createNewUser(resultValidate, connect, dataInputs, res) {
             if (!(rows.length > 0)) {
                 createNewUser();
             } else {
-                console.log('That user is already exist in DB, cancel');
                 return res.status(409).json({
                     statusCreated: false,
                     error: true,
@@ -36,7 +35,6 @@ async function createNewUser(resultValidate, connect, dataInputs, res) {
                     'INSERT INTO users (login, password_hash, uuid_user, date) VALUES (?, ?, ?, ?)',
                     [dataInputs.loginUser, hashPassword, newUuid, nowTime]
                 );
-                console.log('New user success added to DB!');
                 res.cookie('userAuthToken', newUuid, {
                     httpOnly: true,
                     secure: true,

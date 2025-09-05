@@ -12,7 +12,11 @@ import { checkLoginForm } from './checkLoginForm.js';
 import { searchUser } from './searchUser.js';
 import { checkExistChat } from './checkExistChat.js';
 import { WebSocketServer } from 'ws';
+import { getChatId } from './getChatId.js';
+
 const app = express();
+app.use(cookieParser());
+app.use(express.json());
 
 const options = {
     key: fs.readFileSync('./cert/localhost-key.pem'),
@@ -43,9 +47,6 @@ app.use(
         credentials: true,
     })
 );
-
-app.use(cookieParser());
-app.use(express.json());
 
 app.get('/checkAuthUser', async (req, res) => {
     const requestResult = req.cookies.userAuthToken;
@@ -133,6 +134,11 @@ app.post('/sendMessage', async (req, res) => {
         // Cannot create chat
         res.status(400).json({});
     }
+});
+
+app.post('/getChatIdAndMessages', async (req, res) => {
+    const data = req.body;
+    getChatId(req.cookies.userAuthToken, data.withWho, connect, res);
 });
 
 const port = 3000;
