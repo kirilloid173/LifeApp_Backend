@@ -40,13 +40,12 @@ async function checkLoginForm(
     if (resultValidate) {
         if (await checkLoginInDB(connect, loginValue, passwordValue, res)) {
             createTokenToUser(connect, loginValue, res);
-        } else {
-            res.status(401).json({
-                tokenCreated: false,
-                error: 'incorrect_data',
-            });
         }
     }
+    return res.status(401).json({
+        tokenCreated: false,
+        error: 'incorrect_data',
+    });
 }
 
 export { checkLoginForm };

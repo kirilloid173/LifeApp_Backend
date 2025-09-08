@@ -9,6 +9,7 @@ services:
         volumes:
             - mysqldb_data:/var/lib/mysql
             - ./initdb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+            - ./initdb/my.cnf:/etc/mysql/conf.d/my.cnf:ro
         healthcheck:
             test:
                 [

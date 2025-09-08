@@ -12,9 +12,18 @@ async function getChatId(firstUserToken, secondUserLogin, connect, res) {
         );
         if (rowsChatId.length) {
             const [rowsMessagesChat] = await connect.query(
-                'SELECT message FROM messages WHERE chat_id = ? LIMIT 10',
+                'SELECT message, sender_uuid FROM messages WHERE chat_id = ? LIMIT 10',
                 [rowsChatId[0].chat_id]
             );
+            console.log(rowsMessagesChat);
+            for (let i = 0; i < rowsMessagesChat.length; i++) {
+                rowsMessagesChat[i].authorMessage =
+                    rowsMessagesChat[i].sender_uuid === firstUserToken
+                        ? true
+                        : false;
+                delete rowsMessagesChat[i].sender_uuid;
+            }
+            console.log(rowsMessagesChat);
             return res.status(200).json({ messages: rowsMessagesChat });
         }
     }
