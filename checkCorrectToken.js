@@ -4,7 +4,7 @@ async function checkCorrectToken(tokenUser, connect) {
         [tokenUser]
     );
     if (rows.length === 1) {
-        return { error: false, login: rows[0].login };
+        return { error: false, login: rows[0].login, token: rows[0].uuid_user };
     } else {
         return { error: true };
     }

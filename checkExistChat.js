@@ -13,11 +13,23 @@ async function checkExistChat(
         [withWho]
     );
 
-    const [rowsChatId] = await connect.query(
+    const [rowsChatIdFirstTry] = await connect.query(
         'SELECT chat_id FROM chats WHERE first_user_token = ? AND second_user_token = ? LIMIT 1',
         [tokenAuthorMessage, uuidSecondUser[0].uuid_user]
     );
-    if (!rowsChatId.length) {
+
+    const [rowsChatIdSecondTry] = await connect.query(
+        'SELECT chat_id FROM chats WHERE second_user_token = ? AND first_user_token = ? LIMIT 1',
+        [tokenAuthorMessage, uuidSecondUser[0].uuid_user]
+    );
+
+    const resultRows = rowsChatIdFirstTry.length
+        ? rowsChatIdFirstTry
+        : rowsChatIdSecondTry.length
+        ? rowsChatIdSecondTry
+        : [];
+
+    if (!resultRows.length) {
         // If chat not created, validate, correct data in DB and create new chat
         validateAndCorrectData(
             tokenAuthorMessage,
@@ -33,7 +45,7 @@ async function checkExistChat(
             messageText,
             connect,
             'just_send_message',
-            rowsChatId[0].chat_id
+            resultRows[0].chat_id
         );
     }
 }

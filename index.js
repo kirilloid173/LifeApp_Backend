@@ -6,14 +6,14 @@ import https from 'https';
 import fs from 'fs';
 
 import { validateDate } from './validateLoginData.js';
-import { createNewUser } from './createNewUser.js';
+import { validateNewUser } from './createNewUser.js';
 import { checkCorrectToken } from './checkCorrectToken.js';
 import { checkLoginForm } from './checkLoginForm.js';
 import { searchUser } from './searchUser.js';
 import { checkExistChat } from './checkExistChat.js';
 import { WebSocketServer } from 'ws';
 import { getChatId } from './getChatId.js';
-
+import { connectedUsers } from './store/connectedUsers.js';
 const app = express();
 app.use(cookieParser());
 app.use(express.json());
@@ -27,9 +27,33 @@ const server = https.createServer(options, app);
 
 const socket = new WebSocketServer({ server });
 
-socket.on('connection', (ws) => {
-    console.log('ws is success');
-    ws.send('Hi broooo!');
+socket.on('connection', (ws, req) => {
+    const url = new URL(req.url, 'https://localhost');
+
+    ws.on('open', () => {
+        console.log('Connection with user is success');
+    });
+
+    ws.on('message', (data) => {
+        try {
+            const resultMessage = JSON.parse(data.toString());
+            console.log('Message is: ', resultMessage);
+
+            if (resultMessage.type === 'unmount_component') {
+                console.log('User is exit');
+                // CHANGE DAMN, NOW
+            }
+        } catch (error) {
+            console.log(
+                'Cannot get message from websocket channel, error -> ',
+                error
+            );
+        }
+    });
+
+    ws.on('close', (code, reason) =>
+        console.log('Connection end, code -> ' + code + ' ' + reason)
+    );
 });
 
 const connect = connectionToDB();
@@ -57,12 +81,17 @@ app.get('/checkAuthUser', async (req, res) => {
             req.cookies.userAuthToken,
             connect
         );
+        // Check uuid from db and cookie
         if (resultCheck.error === false && resultCheck.login) {
-            return res
-                .status(200)
-                .json({ statusAuth: true, loginAuth: resultCheck.login });
-        } // Check uuid from db and cookie
-        else {
+            connectedUsers.get('token').add(resultCheck.token);
+            console.log(connectedUsers);
+
+            return res.status(200).json({
+                statusAuth: true,
+                loginAuth: resultCheck.login,
+                token: resultCheck.token,
+            });
+        } else {
             return res.status(404).json({ statusAuth: false });
         }
     }
@@ -70,7 +99,7 @@ app.get('/checkAuthUser', async (req, res) => {
 
 app.post('/regNewUser', (req, res) => {
     const data = req.body;
-    createNewUser(
+    validateNewUser(
         validateDate(data.loginUser, data.passwordInputUser),
         connect,
         data,

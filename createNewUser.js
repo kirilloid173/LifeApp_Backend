@@ -1,7 +1,7 @@
 import { formDate } from './formDate.js';
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
-async function createNewUser(resultValidate, connect, dataInputs, res) {
+async function validateNewUser(resultValidate, connect, dataInputs, res) {
     if (resultValidate) {
         // true, if all validation (login, password) is ok
         const nowTime = formDate(new Date());
@@ -55,4 +55,4 @@ async function createNewUser(resultValidate, connect, dataInputs, res) {
         }
     }
 }
-export { createNewUser };
+export { validateNewUser };
