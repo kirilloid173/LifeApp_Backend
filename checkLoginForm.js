@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 
-async function createTokenToUser(res, objectData) {
-    res.cookie('userAuthToken', objectData[0].uuid_user, {
+async function createTokenToUser(res, uuid_user) {
+    res.cookie('userAuthToken', uuid_user, {
         httpOnly: true,
         secure: true,
         maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -13,7 +13,6 @@ async function createTokenToUser(res, objectData) {
 
 async function checkPassword(password_hash, passwordValue) {
     const passwordCorrect = await bcrypt.compare(passwordValue, password_hash);
-    console.log('status password -> ', passwordCorrect);
     return passwordCorrect;
 }
 
@@ -24,7 +23,7 @@ async function checkDataInDB(connect, loginValue, passwordValue, res) {
     );
     if (rows.length === 1) {
         if (await checkPassword(rows[0].password_hash, passwordValue)) {
-            createTokenToUser(res, rows);
+            return createTokenToUser(res, rows[0].uuid_user);
         }
     }
     return res.status(404).json({
@@ -41,12 +40,12 @@ async function checkLoginForm(
     res
 ) {
     if (resultValidate) {
-        checkDataInDB(connect, loginValue, passwordValue, res);
-    } else
-        return res.status(401).json({
-            tokenCreated: false,
-            error: 'incorrect_data',
-        });
+        return checkDataInDB(connect, loginValue, passwordValue, res);
+    }
+    return res.status(401).json({
+        tokenCreated: false,
+        error: 'incorrect_data',
+    });
 }
 
 export { checkLoginForm };

@@ -31,13 +31,12 @@ socket.on('connection', (ws, req) => {
     const url = new URL(req.url, 'https://localhost');
 
     ws.on('open', () => {
-        console.log('Connection with user is success');
+        console.log('WebSocket connection is success');
     });
 
     ws.on('message', (data) => {
         try {
             const resultMessage = JSON.parse(data.toString());
-            console.log('Message is: ', resultMessage);
 
             if (resultMessage.type === 'unmount_component') {
                 console.log('User is exit');
@@ -73,8 +72,9 @@ app.use(
 );
 
 app.get('/checkAuthUser', async (req, res) => {
-    const requestResult = req.cookies.userAuthToken;
-    if (!requestResult) {
+    const userToken = req.cookies.userAuthToken;
+
+    if (!userToken) {
         return res.status(401).json({ error: true });
     } else {
         const resultCheck = await checkCorrectToken(
@@ -84,7 +84,6 @@ app.get('/checkAuthUser', async (req, res) => {
         // Check uuid from db and cookie
         if (resultCheck.error === false && resultCheck.login) {
             connectedUsers.get('token').add(resultCheck.token);
-            console.log(connectedUsers);
 
             return res.status(200).json({
                 statusAuth: true,
