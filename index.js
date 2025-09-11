@@ -13,7 +13,7 @@ import { searchUser } from './searchUser.js';
 import { checkExistChat } from './checkExistChat.js';
 import { WebSocketServer } from 'ws';
 import { getChatId } from './getChatId.js';
-import { connectedUsers } from './store/connectedUsers.js';
+import { connectedUsersMap } from './store/connectedUsers.js';
 const app = express();
 app.use(cookieParser());
 app.use(express.json());
@@ -25,22 +25,26 @@ const options = {
 
 const server = https.createServer(options, app);
 
-const socket = new WebSocketServer({ server });
+const wss = new WebSocketServer({ server });
 
-socket.on('connection', (ws, req) => {
+setInterval(() => {
+    console.log('Ping, connectedUsersMap -> ', connectedUsersMap);
+}, 10000);
+
+wss.on('connection', (ws, req) => {
     const url = new URL(req.url, 'https://localhost');
 
-    ws.on('open', () => {
-        console.log('WebSocket connection is success');
-    });
+    console.log('Websocket connection is success');
 
     ws.on('message', (data) => {
         try {
             const resultMessage = JSON.parse(data.toString());
-
-            if (resultMessage.type === 'unmount_component') {
-                console.log('User is exit');
-                // CHANGE DAMN, NOW
+            if (
+                resultMessage.type &&
+                resultMessage.type === 'unmount_component' &&
+                connectedUsersMap.get('token').has(resultMessage.tokenUser)
+            ) {
+                connectedUsersMap.get('token').delete(resultMessage.tokenUser);
             }
         } catch (error) {
             console.log(
@@ -83,8 +87,8 @@ app.get('/checkAuthUser', async (req, res) => {
         );
         // Check uuid from db and cookie
         if (resultCheck.error === false && resultCheck.login) {
-            connectedUsers.get('token').add(resultCheck.token);
-
+            connectedUsersMap.get('token').add(resultCheck.token);
+            console.log('Map is -> ', connectedUsersMap);
             return res.status(200).json({
                 statusAuth: true,
                 loginAuth: resultCheck.login,

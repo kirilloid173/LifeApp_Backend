@@ -1,5 +1,5 @@
-const connectedUsers = new Map();
+const connectedUsersMap = new Map();
 
-connectedUsers.set('token', new Set());
+connectedUsersMap.set('token', new Set());
 
-export { connectedUsers };
+export { connectedUsersMap };
