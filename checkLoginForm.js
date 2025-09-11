@@ -11,23 +11,26 @@ async function createTokenToUser(res, objectData) {
     return res.status(200).json({ tokenCreated: true });
 }
 
-async function checkPassword(objectData, passwordValue) {
-    const passwordHash = objectData[0].password_hash;
-    const passwordCorrect = await bcrypt.compare(passwordValue, passwordHash);
+async function checkPassword(password_hash, passwordValue) {
+    const passwordCorrect = await bcrypt.compare(passwordValue, password_hash);
+    console.log('status password -> ', passwordCorrect);
     return passwordCorrect;
 }
 
-async function checkLoginInDB(connect, loginValue, passwordValue, res) {
+async function checkDataInDB(connect, loginValue, passwordValue, res) {
     const [rows] = await connect.query(
         'SELECT login, password_hash, uuid_user FROM users WHERE login = ? LIMIT 1',
         [loginValue]
     );
-    if (rows.length > 0) {
-        if (checkPassword(rows, passwordValue)) {
+    if (rows.length === 1) {
+        if (await checkPassword(rows[0].password_hash, passwordValue)) {
             createTokenToUser(res, rows);
         }
     }
-    return false;
+    return res.status(404).json({
+        tokenCreated: false,
+        error: 'user_not_found',
+    });
 }
 
 async function checkLoginForm(
@@ -38,7 +41,7 @@ async function checkLoginForm(
     res
 ) {
     if (resultValidate) {
-        checkLoginInDB(connect, loginValue, passwordValue, res);
+        checkDataInDB(connect, loginValue, passwordValue, res);
     } else
         return res.status(401).json({
             tokenCreated: false,
