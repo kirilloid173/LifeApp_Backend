@@ -27,10 +27,6 @@ const server = https.createServer(options, app);
 
 const wss = new WebSocketServer({ server });
 
-setInterval(() => {
-    console.log('Ping, connectedUsersMap -> ', connectedUsersMap);
-}, 10000);
-
 wss.on('connection', (ws, req) => {
     const url = new URL(req.url, 'https://localhost');
 
@@ -162,10 +158,9 @@ app.post('/sendMessage', async (req, res) => {
         if (resultCreatedChat) {
             return res.status(200).json({});
         }
-    } else {
-        // Cannot create chat
-        return res.status(400).json({});
     }
+    // Cannot create chat or send message
+    return res.status(400).json({});
 });
 
 app.post('/getChatIdAndMessages', async (req, res) => {

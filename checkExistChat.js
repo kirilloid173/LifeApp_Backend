@@ -31,22 +31,28 @@ async function checkExistChat(
 
     if (!resultRows.length) {
         // If chat not created, validate, correct data in DB and create new chat
-        validateAndCorrectData(
-            tokenAuthorMessage,
-            withWho,
-            messageText,
-            connect
-        );
+        if (
+            validateAndCorrectData(
+                tokenAuthorMessage,
+                withWho,
+                messageText,
+                connect
+            )
+        )
+            return true;
     } else {
         // If chat already created, just send message
-        validateAndCorrectData(
-            tokenAuthorMessage,
-            withWho,
-            messageText,
-            connect,
-            'just_send_message',
-            resultRows[0].chat_id
-        );
+        if (
+            validateAndCorrectData(
+                tokenAuthorMessage,
+                withWho,
+                messageText,
+                connect,
+                'just_send_message',
+                resultRows[0].chat_id
+            )
+        )
+            return true;
     }
 }
 
@@ -62,17 +68,26 @@ function validateAndCorrectData(
         validateMessagesData(tokenAuthorMessage, withWho, messageText) &&
         checkCorrectData(tokenAuthorMessage, withWho, connect)
     ) {
+        // Just send message
         if (type && type === 'just_send_message' && chatId !== 0) {
             if (sendMessage(chatId, tokenAuthorMessage, messageText, connect)) {
                 return true;
             }
         }
+        // Just send message
+
         try {
-            createNewChat(tokenAuthorMessage, withWho, messageText, connect);
+            if (
+                createNewChat(tokenAuthorMessage, withWho, messageText, connect)
+            )
+                return true;
         } catch (error) {
+            console.log('Cannot create new chat, error -> ', error);
             return false; // if cannot create chat
         }
-    } else return false; // error validate or correct data
+    }
+    // error validate or correct data
+    return false;
 }
 
 export { checkExistChat };

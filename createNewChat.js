@@ -21,8 +21,10 @@ async function createNewChat(
                 'INSERT INTO messages (chat_id, sender_uuid, message, date_time) VALUES (?, ?, ?, ?)',
                 [result.insertId, tokenAuthorMessage, messageText, nowTime]
             );
+            return true;
         }
     }
+    return false;
 }
 
 export { createNewChat };
