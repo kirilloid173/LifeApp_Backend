@@ -75,7 +75,6 @@ function validateAndCorrectData(
         // Just send message
         if (type && type === 'just_send_message' && chatId !== 0) {
             if (sendMessage(chatId, tokenAuthorMessage, messageText, connect)) {
-                console.log('Send message is activated? Yeah?');
                 return true;
             }
         }

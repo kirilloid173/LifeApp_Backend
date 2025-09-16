@@ -14,7 +14,7 @@ async function getChatId(firstUserToken, secondUserLogin, connect, res) {
 
         if (resultRows) {
             const [rowsMessagesChat] = await connect.query(
-                'SELECT message, sender_uuid FROM messages WHERE chat_id = ? LIMIT 10',
+                'SELECT message, sender_uuid FROM messages WHERE chat_id = ? ORDER BY id ASC LIMIT 25',
                 [resultRows[0].chat_id]
             );
 

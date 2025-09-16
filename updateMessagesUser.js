@@ -7,7 +7,7 @@ async function updateMessagesUser(chatId, connect) {
         [chatId]
     );
     const [newMessages] = await connect.query(
-        'SELECT message, sender_uuid FROM messages WHERE chat_id = ? LIMIT 10',
+        'SELECT message, sender_uuid FROM messages WHERE chat_id = ? ORDER BY id ASC LIMIT 25',
         [chatId]
     );
 

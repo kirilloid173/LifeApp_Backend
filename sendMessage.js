@@ -21,7 +21,6 @@ async function sendMessage(chatId, tokenAuthorMessage, message, connect) {
 
             if (resultStatus) {
                 updateMessagesUser(chatId, connect);
-                console.log('UpdatedMessages is activated? chatId -> ', chatId);
             }
         }
         return true;
