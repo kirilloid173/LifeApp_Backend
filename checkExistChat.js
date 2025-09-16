@@ -8,6 +8,13 @@ async function checkExistChat(
     messageText,
     connect
 ) {
+    const [checkAuthUser] = await connect.query(
+        'SELECT uuid_user FROM users WHERE uuid_user = ? LIMIT 1',
+        [tokenAuthorMessage]
+    );
+
+    if (!checkAuthUser.length) return false;
+
     const [uuidSecondUser] = await connect.query(
         'SELECT uuid_user FROM users WHERE login = ? LIMIT 1',
         [withWho]
@@ -25,7 +32,7 @@ async function checkExistChat(
 
     const resultRows = rows.length ? rows : [];
 
-    if (resultRows.length !== 1) {
+    if (resultRows.length === 0) {
         // If chat not created, validate, correct data in DB and create new chat
         if (
             validateAndCorrectData(
@@ -50,6 +57,7 @@ async function checkExistChat(
         )
             return true;
     }
+    return false;
 }
 
 function validateAndCorrectData(
@@ -67,6 +75,7 @@ function validateAndCorrectData(
         // Just send message
         if (type && type === 'just_send_message' && chatId !== 0) {
             if (sendMessage(chatId, tokenAuthorMessage, messageText, connect)) {
+                console.log('Send message is activated? Yeah?');
                 return true;
             }
         }

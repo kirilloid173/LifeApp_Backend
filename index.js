@@ -29,7 +29,22 @@ const server = https.createServer(options, app);
 
 const wss = new WebSocketServer({ server });
 
+setInterval(() => {
+    wss.clients.forEach((ws) => {
+        if (ws.isAlive === false) {
+            if (connectedUsersMap.has(ws.userToken)) {
+                connectedUsersMap.delete(ws.userToken);
+            }
+            return ws.terminate();
+        }
+
+        ws.isAlive = false;
+        ws.ping();
+    });
+}, 30000);
+
 wss.on('connection', (ws, req) => {
+    ws.isAlive = true;
     const url = new URL(req.url, 'https://localhost');
     const tokenURL = url.searchParams.get('token');
 
@@ -40,7 +55,14 @@ wss.on('connection', (ws, req) => {
 
     if (!connectedUsersMap.has(tokenURL)) {
         connectedUsersMap.set(tokenURL, ws);
+    } else {
+        connectedUsersMap.delete(tokenURL);
+        connectedUsersMap.set(tokenURL, ws);
     }
+
+    ws.on('pong', () => {
+        ws.isAlive = true;
+    });
 
     ws.on('message', (data) => {
         try {

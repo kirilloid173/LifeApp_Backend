@@ -20,14 +20,15 @@ async function sendMessage(chatId, tokenAuthorMessage, message, connect) {
                 : null;
 
             if (resultStatus) {
-                if (updateMessagesUser(chatId, connect)) return true;
+                updateMessagesUser(chatId, connect);
+                console.log('UpdatedMessages is activated? chatId -> ', chatId);
             }
         }
+        return true;
     } catch (error) {
         console.log('Error, cannot send new message, error -> ', error);
         return false;
     }
-    return false;
 }
 
 export { sendMessage };

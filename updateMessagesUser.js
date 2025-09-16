@@ -17,7 +17,6 @@ async function updateMessagesUser(chatId, connect) {
             const webSocketBody = connectedUsersMap.get(
                 usersChat[0].first_user_token
             );
-
             const resultSendData = newMessages;
 
             for (let i = 0; i < resultSendData.length; i++) {
@@ -28,7 +27,6 @@ async function updateMessagesUser(chatId, connect) {
                         : false;
                 delete resultSendData[i].sender_uuid;
             }
-
             if (webSocketBody.readyState === WebSocket.OPEN) {
                 webSocketBody.send(
                     JSON.stringify({
@@ -46,7 +44,6 @@ async function updateMessagesUser(chatId, connect) {
             const webSocketBody = connectedUsersMap.get(
                 usersChat[0].second_user_token
             );
-
             const resultSendData = newMessages;
 
             for (let i = 0; i < resultSendData.length; i++) {
@@ -57,7 +54,6 @@ async function updateMessagesUser(chatId, connect) {
                         : false;
                 delete resultSendData[i].sender_uuid;
             }
-
             if (webSocketBody.readyState === WebSocket.OPEN) {
                 webSocketBody.send(
                     JSON.stringify({
@@ -65,12 +61,10 @@ async function updateMessagesUser(chatId, connect) {
                         messages: resultSendData,
                     })
                 );
-                console.log('send or what?');
             }
         }
 
         //Send to second user (chat room)
-        return true;
     }
 }
 
