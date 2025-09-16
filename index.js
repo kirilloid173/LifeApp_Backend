@@ -14,6 +14,8 @@ import { checkExistChat } from './checkExistChat.js';
 import { WebSocketServer } from 'ws';
 import { getChatId } from './getChatId.js';
 import { connectedUsersMap } from './store/connectedUsers.js';
+import { checkWebSocketConnection } from './checkWebSocketConnection.js';
+
 const app = express();
 app.use(cookieParser());
 app.use(express.json());
@@ -29,8 +31,16 @@ const wss = new WebSocketServer({ server });
 
 wss.on('connection', (ws, req) => {
     const url = new URL(req.url, 'https://localhost');
+    const tokenURL = url.searchParams.get('token');
 
-    console.log('Websocket connection is success');
+    if (!checkWebSocketConnection(tokenURL, connect) || !tokenURL)
+        return ws.close(1008, 'user_not_found');
+
+    ws.userToken = tokenURL;
+
+    if (!connectedUsersMap.has(tokenURL)) {
+        connectedUsersMap.set(tokenURL, ws);
+    }
 
     ws.on('message', (data) => {
         try {
@@ -38,9 +48,9 @@ wss.on('connection', (ws, req) => {
             if (
                 resultMessage.type &&
                 resultMessage.type === 'unmount_component' &&
-                connectedUsersMap.get('token').has(resultMessage.tokenUser)
+                connectedUsersMap.has(resultMessage.tokenUser)
             ) {
-                connectedUsersMap.get('token').delete(resultMessage.tokenUser);
+                connectedUsersMap.delete(resultMessage.tokenUser);
             }
         } catch (error) {
             console.log(
@@ -53,6 +63,8 @@ wss.on('connection', (ws, req) => {
     ws.on('close', (code, reason) =>
         console.log('Connection end, code -> ' + code + ' ' + reason)
     );
+
+    console.log('Websocket connection is success');
 });
 
 const connect = connectionToDB();
@@ -83,8 +95,6 @@ app.get('/checkAuthUser', async (req, res) => {
         );
         // Check uuid from db and cookie
         if (resultCheck.error === false && resultCheck.login) {
-            connectedUsersMap.get('token').add(resultCheck.token);
-            console.log('Map is -> ', connectedUsersMap);
             return res.status(200).json({
                 statusAuth: true,
                 loginAuth: resultCheck.login,

@@ -1,5 +1,6 @@
 import { formDate } from './formDate.js';
 import { connectedUsersMap } from './store/connectedUsers.js';
+import { updateMessagesUser } from './updateMessagesUser.js';
 async function sendMessage(chatId, tokenAuthorMessage, message, connect) {
     const nowTime = formDate(new Date());
     try {
@@ -12,21 +13,18 @@ async function sendMessage(chatId, tokenAuthorMessage, message, connect) {
             [chatId]
         );
         if (rows.length) {
-            const resultStatus = connectedUsersMap
-                .get('token')
-                .has(rows[0].first_user_token)
+            const resultStatus = connectedUsersMap.has(rows[0].first_user_token)
                 ? rows[0].first_user_token
-                : connectedUsersMap.get('token').has(rows[0].second_user_token)
+                : connectedUsersMap.has(rows[0].second_user_token)
                 ? rows[0].second_user_token
                 : null;
 
             if (resultStatus) {
-                
+                if (updateMessagesUser(chatId, connect)) return true;
             }
-            return true;
         }
     } catch (error) {
-        console.log('Error, cannot send new message');
+        console.log('Error, cannot send new message, error -> ', error);
         return false;
     }
     return false;

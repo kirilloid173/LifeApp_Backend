@@ -5,21 +5,14 @@ async function getChatId(firstUserToken, secondUserLogin, connect, res) {
     );
     const secondUserToken = rows[0].uuid_user;
     if (rows.length) {
-        const [rowsChatIdFirstTry] = await connect.query(
-            'SELECT chat_id FROM chats WHERE first_user_token = ? AND second_user_token = ? LIMIT 1',
-            [firstUserToken, secondUserToken]
+        const [rows] = await connect.query(
+            'SELECT chat_id FROM chats WHERE first_user_token = ? AND second_user_token = ? OR second_user_token = ? AND first_user_token = ? LIMIT 1',
+            [firstUserToken, secondUserToken, firstUserToken, secondUserToken]
         );
 
-        const [rowsChatIdSecondTry] = await connect.query(
-            'SELECT chat_id FROM chats WHERE second_user_token = ? AND first_user_token = ? LIMIT 1',
-            [firstUserToken, secondUserToken]
-        );
+        const resultRows = rows.length ? rows : null;
 
-        if (rowsChatIdFirstTry.length || rowsChatIdSecondTry.length) {
-            const resultRows = rowsChatIdFirstTry.length
-                ? rowsChatIdFirstTry
-                : rowsChatIdSecondTry;
-
+        if (resultRows) {
             const [rowsMessagesChat] = await connect.query(
                 'SELECT message, sender_uuid FROM messages WHERE chat_id = ? LIMIT 10',
                 [resultRows[0].chat_id]
