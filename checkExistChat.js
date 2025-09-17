@@ -8,6 +8,8 @@ async function checkExistChat(
     messageText,
     connect
 ) {
+    if (!messageText.length) return false;
+
     const [checkAuthUser] = await connect.query(
         'SELECT uuid_user FROM users WHERE uuid_user = ? LIMIT 1',
         [tokenAuthorMessage]
