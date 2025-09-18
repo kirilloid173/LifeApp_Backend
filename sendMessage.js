@@ -20,7 +20,7 @@ async function sendMessage(chatId, tokenAuthorMessage, message, connect) {
                 : null;
 
             if (resultStatus) {
-                updateMessagesUser(chatId, connect);
+                updateMessagesUser(chatId, connect); // WebSocket
             }
         }
         return true;

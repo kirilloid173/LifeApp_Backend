@@ -36,12 +36,12 @@ async function createNewChat(
                     const resultStatus = connectedUsersMap.has(
                         rowsFindUser[0].first_user_token
                     )
-                        ? rowsFindUser[0].first_user_token
+                        ? true
                         : connectedUsersMap.has(
                               rowsFindUser[0].second_user_token
                           )
-                        ? rowsFindUser[0].second_user_token
-                        : null;
+                        ? true
+                        : false;
 
                     if (resultStatus) {
                         updateMessagesUser(result.insertId, connect);

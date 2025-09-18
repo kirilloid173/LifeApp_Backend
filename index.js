@@ -47,7 +47,6 @@ wss.on('connection', (ws, req) => {
     ws.isAlive = true;
     const url = new URL(req.url, 'https://localhost');
     const tokenURL = url.searchParams.get('token');
-
     if (!checkWebSocketConnection(tokenURL, connect) || !tokenURL)
         return ws.close(1008, 'user_not_found');
 
@@ -72,6 +71,11 @@ wss.on('connection', (ws, req) => {
                 resultMessage.type === 'unmount_component' &&
                 connectedUsersMap.has(resultMessage.tokenUser)
             ) {
+                const websocketBody = connectedUsersMap.get(
+                    resultMessage.tokenUser
+                );
+                websocketBody.isAlive = false;
+                websocketBody.terminate();
                 connectedUsersMap.delete(resultMessage.tokenUser);
             }
         } catch (error) {
@@ -139,6 +143,11 @@ app.post('/regNewUser', (req, res) => {
 });
 
 app.post('/deleteTokenAuth', (req, res) => {
+    if (connectedUsersMap.has(req.cookies.userAuthToken)) {
+        const webSocketBody = connectedUsersMap.get(req.cookies.userAuthToken);
+        webSocketBody.terminate();
+        connectedUsersMap.delete(req.cookies.userAuthToken);
+    }
     res.clearCookie('userAuthToken', {
         httpOnly: true,
         secure: true,
