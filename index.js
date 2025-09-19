@@ -55,6 +55,9 @@ wss.on('connection', (ws, req) => {
     if (!connectedUsersMap.has(tokenURL)) {
         connectedUsersMap.set(tokenURL, ws);
     } else {
+        const webSocketBody = connectedUsersMap.get(tokenURL);
+        webSocketBody.isAlive = false;
+        webSocketBody.terminate();
         connectedUsersMap.delete(tokenURL);
         connectedUsersMap.set(tokenURL, ws);
     }
