@@ -15,6 +15,11 @@ import { WebSocketServer } from 'ws';
 import { getChatId } from './getChatId.js';
 import { connectedUsersMap } from './store/connectedUsers.js';
 import { checkWebSocketConnection } from './checkWebSocketConnection.js';
+import {
+    loginRegLimiter,
+    commonLimiter,
+    messageLimiter,
+} from './store/rate-limit.js';
 
 const app = express();
 app.use(cookieParser());
@@ -112,7 +117,7 @@ app.use(
     })
 );
 
-app.get('/checkAuthUser', async (req, res) => {
+app.get('/checkAuthUser', commonLimiter, async (req, res) => {
     const userToken = req.cookies.userAuthToken;
 
     if (!userToken) {
@@ -135,7 +140,7 @@ app.get('/checkAuthUser', async (req, res) => {
     }
 });
 
-app.post('/regNewUser', (req, res) => {
+app.post('/regNewUser', loginRegLimiter, (req, res) => {
     const data = req.body;
     validateNewUser(
         validateDate(data.loginUser, data.passwordInputUser),
@@ -145,7 +150,7 @@ app.post('/regNewUser', (req, res) => {
     );
 });
 
-app.post('/deleteTokenAuth', (req, res) => {
+app.post('/deleteTokenAuth', commonLimiter, (req, res) => {
     if (connectedUsersMap.has(req.cookies.userAuthToken)) {
         const webSocketBody = connectedUsersMap.get(req.cookies.userAuthToken);
         webSocketBody.terminate();
@@ -162,7 +167,7 @@ app.post('/deleteTokenAuth', (req, res) => {
     // Don`t forget make try/catch (message for me)
 });
 
-app.post('/checkLoginForm', (req, res) => {
+app.post('/checkLoginForm', loginRegLimiter, (req, res) => {
     const data = req.body;
     checkLoginForm(
         validateDate(data.login, data.password),
@@ -173,7 +178,7 @@ app.post('/checkLoginForm', (req, res) => {
     );
 });
 
-app.post('/findUser', async (req, res) => {
+app.post('/findUser', commonLimiter, async (req, res) => {
     const data = req.body;
     if (data.loginInSearch.length > 0 && data.loginInSearch.length <= 20) {
         const resultSearch = await searchUser(
@@ -189,7 +194,7 @@ app.post('/findUser', async (req, res) => {
     }
 });
 
-app.post('/sendMessage', async (req, res) => {
+app.post('/sendMessage', messageLimiter, async (req, res) => {
     const tokenAuthorMessage = req.cookies.userAuthToken;
     const data = req.body;
     if ((data.withWhoChat && data.messageText, tokenAuthorMessage)) {
@@ -207,7 +212,7 @@ app.post('/sendMessage', async (req, res) => {
     return res.status(400).json({});
 });
 
-app.post('/getChatIdAndMessages', async (req, res) => {
+app.post('/getChatIdAndMessages', commonLimiter, async (req, res) => {
     const data = req.body;
     getChatId(req.cookies.userAuthToken, data.withWho, connect, res);
 });
