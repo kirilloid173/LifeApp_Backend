@@ -1,10 +1,12 @@
+import { connectedUsersMap } from './store/connectedUsers.js';
+
 async function getChatId(firstUserToken, secondUserLogin, connect, res) {
-    const [rows] = await connect.query(
+    const [rowSecondUserToken] = await connect.query(
         'SELECT uuid_user FROM users WHERE login = ? LIMIT 1',
         [secondUserLogin]
     );
-    const secondUserToken = rows[0].uuid_user;
-    if (rows.length) {
+    const secondUserToken = rowSecondUserToken[0].uuid_user;
+    if (rowSecondUserToken.length) {
         const [rows] = await connect.query(
             'SELECT chat_id FROM chats WHERE first_user_token = ? AND second_user_token = ? OR second_user_token = ? AND first_user_token = ? LIMIT 1',
             [firstUserToken, secondUserToken, firstUserToken, secondUserToken]
@@ -25,7 +27,13 @@ async function getChatId(firstUserToken, secondUserLogin, connect, res) {
                         : false;
                 delete rowsMessagesChat[i].sender_uuid;
             }
-            return res.status(200).json({ messages: rowsMessagesChat });
+            const statusOnlineUser = connectedUsersMap.has(rowSecondUserToken)
+                ? true
+                : false;
+            return res.status(200).json({
+                messages: rowsMessagesChat,
+                status_online_user: statusOnlineUser,
+            });
         }
     }
     return res.status(404).json({ messages: [] });
