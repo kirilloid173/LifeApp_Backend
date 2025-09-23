@@ -2,7 +2,7 @@ import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 const messageLimiter = rateLimit({
     windowMs: 10 * 1000,
-    limit: 10,
+    limit: 15,
     keyGenerator: (req) => {
         const tokenUser = req.cookies.userAuthToken;
         return tokenUser || ipKeyGenerator(req);
@@ -18,7 +18,7 @@ const loginRegLimiter = rateLimit({
 
 const commonLimiter = rateLimit({
     windowMs: 2 * 60 * 1000,
-    limit: 60,
+    limit: 150,
     message: { error: 'too_much_common_requests' },
 });
 
