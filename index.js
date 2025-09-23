@@ -20,6 +20,7 @@ import {
     commonLimiter,
     messageLimiter,
 } from './store/rate-limit.js';
+import { getActiveChats } from './getActiveChats.js';
 
 const app = express();
 app.use(cookieParser());
@@ -217,6 +218,22 @@ app.post('/getChatIdAndMessages', commonLimiter, async (req, res) => {
     getChatId(req.cookies.userAuthToken, data.withWho, connect, res);
 });
 
+app.get('/getActiveUserChats', commonLimiter, async (req, res) => {
+    const data = req.cookies.userAuthToken;
+
+    if (!data || data.length !== 36)
+        return res.status(404).json({ error: 'uncorrect_data' });
+
+    const resultGetActiveChats = await getActiveChats(data, connect);
+
+    if (resultGetActiveChats && resultGetActiveChats.length) {
+        return res
+            .status(200)
+            .json({ tree_active_chats: resultGetActiveChats });
+    } else {
+        return res.status(404).json({ error: 'not_found_active_chats' });
+    }
+});
 const port = 3000;
 
 server.listen(port, () => {
