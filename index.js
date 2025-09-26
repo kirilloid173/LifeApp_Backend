@@ -215,6 +215,9 @@ app.post('/sendMessage', messageLimiter, async (req, res) => {
 
 app.post('/getChatIdAndMessages', commonLimiter, async (req, res) => {
     const data = req.body;
+    if (!req.cookies.userAuthToken || req.cookies.userAuthToken.length !== 36) {
+        return res.status(404).json({ messages: [], error: 'uncorrect_token' });
+    }
     getChatId(req.cookies.userAuthToken, data.withWho, connect, res);
 });
 
