@@ -1,10 +1,13 @@
-import { formDate } from './formDate.js';
 import bcrypt from 'bcrypt';
+import { formDate } from './formDate.js';
 import { v4 as uuidv4 } from 'uuid';
+
 async function validateNewUser(resultValidate, connect, dataInputs, res) {
     if (resultValidate) {
         // true, if all validation (login, password) is ok
+
         const nowTime = formDate(new Date());
+
         checkAuthUser();
 
         async function checkAuthUser() {
@@ -30,11 +33,14 @@ async function validateNewUser(resultValidate, connect, dataInputs, res) {
                     dataInputs.passwordInputUser,
                     10
                 );
+
                 const newUuid = uuidv4();
+
                 await connect.query(
                     'INSERT INTO users (login, password_hash, uuid_user, date) VALUES (?, ?, ?, ?)',
                     [dataInputs.loginUser, hashPassword, newUuid, nowTime]
                 );
+
                 res.cookie('userAuthToken', newUuid, {
                     httpOnly: true,
                     secure: true,
@@ -42,7 +48,7 @@ async function validateNewUser(resultValidate, connect, dataInputs, res) {
                     sameSite: 'none',
                     path: '/',
                 });
-                // Don`t forget make try/catch (message for me)
+
                 return res
                     .status(200)
                     .json({ statusCreated: true, error: false });

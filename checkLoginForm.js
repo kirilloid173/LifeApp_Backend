@@ -8,6 +8,7 @@ async function createTokenToUser(res, uuid_user) {
         sameSite: 'none',
         path: '/',
     });
+
     return res.status(200).json({ tokenCreated: true });
 }
 
@@ -21,11 +22,13 @@ async function checkDataInDB(connect, loginValue, passwordValue, res) {
         'SELECT login, password_hash, uuid_user FROM users WHERE login = ? LIMIT 1',
         [loginValue]
     );
+
     if (rows.length === 1) {
         if (await checkPassword(rows[0].password_hash, passwordValue)) {
             return createTokenToUser(res, rows[0].uuid_user);
         }
     }
+
     return res.status(404).json({
         tokenCreated: false,
         error: 'user_not_found',
@@ -42,6 +45,7 @@ async function checkLoginForm(
     if (resultValidate) {
         return checkDataInDB(connect, loginValue, passwordValue, res);
     }
+
     return res.status(401).json({
         tokenCreated: false,
         error: 'incorrect_data',

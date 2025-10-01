@@ -1,6 +1,7 @@
 import { formDate } from './formDate.js';
 import { updateMessagesUser } from './updateMessagesUser.js';
 import { connectedUsersMap } from './store/connectedUsers.js';
+
 async function createNewChat(
     tokenAuthorMessage,
     withWho,
@@ -11,6 +12,7 @@ async function createNewChat(
         'SELECT uuid_user FROM users WHERE login = ? LIMIT 1',
         [withWho]
     );
+
     if (rows.length) {
         try {
             const [result] = await connect.query(
@@ -47,6 +49,7 @@ async function createNewChat(
                         updateMessagesUser(result.insertId, connect);
                     }
                 }
+
                 return true;
             }
         } catch (error) {

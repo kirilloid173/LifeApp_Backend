@@ -11,6 +11,7 @@ async function checkFirstUser(tokenAuthorMessage, connect) {
         'SELECT uuid_user FROM users WHERE uuid_user = ? LIMIT 1',
         [tokenAuthorMessage]
     );
+
     if (rows.length) {
         return true;
     } else {
@@ -23,6 +24,7 @@ async function checkSecondUser(withWho, connect) {
         'SELECT login FROM users WHERE login = ? LIMIT 1',
         [withWho]
     );
+
     if (rows.length) {
         return true;
     } else {
@@ -34,9 +36,11 @@ function checkExistDataInDB(tokenAuthorMessage, withWho, connect) {
     if (!checkFirstUser(tokenAuthorMessage, connect)) {
         return false;
     }
+
     if (!checkSecondUser(withWho, connect)) {
         return false;
     }
+
     return true;
 }
 

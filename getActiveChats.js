@@ -11,11 +11,13 @@ async function getActiveChats(tokenUser, connect) {
             'SELECT login FROM users INNER JOIN chats ON users.uuid_user = CASE WHEN chats.first_user_token = ? THEN chats.second_user_token ELSE chats.first_user_token END WHERE chats.chat_id IN (?) LIMIT 30',
             [tokenUser, chatsIds]
         );
+
         if (getSecondUserLogin.length) {
             for (let i = 0; i < rowsActiveChats.length; i++) {
                 delete rowsActiveChats[i].chat_id;
                 rowsActiveChats[i].login = getSecondUserLogin[i].login;
             }
+
             return rowsActiveChats;
         }
     } else {
@@ -23,6 +25,7 @@ async function getActiveChats(tokenUser, connect) {
             'SELECT chat_id FROM chats WHERE chats.first_user_token = ? OR chats.second_user_token = ? LIMIT 30',
             [tokenUser, tokenUser]
         );
+
         if (!getIdChats.length) return null;
 
         const resultIds = getIdChats.map((result) => result.chat_id);

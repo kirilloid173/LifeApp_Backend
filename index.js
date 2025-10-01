@@ -4,7 +4,6 @@ import cors from 'cors';
 import connectionToDB from './connectionToDB.js';
 import https from 'https';
 import fs from 'fs';
-
 import { validateDate } from './validateLoginData.js';
 import { validateNewUser } from './createNewUser.js';
 import { checkCorrectToken } from './checkCorrectToken.js';
@@ -23,7 +22,9 @@ import {
 import { getActiveChats } from './getActiveChats.js';
 
 const app = express();
+
 app.use(cookieParser());
+
 app.use(express.json());
 
 const options = {
@@ -45,14 +46,18 @@ setInterval(() => {
         }
 
         ws.isAlive = false;
+
         ws.ping();
     });
 }, 30000);
 
 wss.on('connection', (ws, req) => {
     ws.isAlive = true;
+
     const url = new URL(req.url, 'https://localhost');
+
     const tokenURL = url.searchParams.get('token');
+
     if (!checkWebSocketConnection(tokenURL, connect) || !tokenURL)
         return ws.close(1008, 'user_not_found');
 
@@ -103,6 +108,7 @@ wss.on('connection', (ws, req) => {
 });
 
 const connect = connectionToDB();
+
 try {
     await connect.query('SELECT 1');
     console.log('Success connection to DB');
@@ -157,6 +163,7 @@ app.post('/deleteTokenAuth', commonLimiter, (req, res) => {
         webSocketBody.terminate();
         connectedUsersMap.delete(req.cookies.userAuthToken);
     }
+
     res.clearCookie('userAuthToken', {
         httpOnly: true,
         secure: true,
@@ -164,12 +171,13 @@ app.post('/deleteTokenAuth', commonLimiter, (req, res) => {
         sameSite: 'none',
         path: '/',
     });
+
     return res.status(200).json({ statusDeleted: true });
-    // Don`t forget make try/catch (message for me)
 });
 
 app.post('/checkLoginForm', loginRegLimiter, (req, res) => {
     const data = req.body;
+
     checkLoginForm(
         validateDate(data.login, data.password),
         connect,
@@ -181,12 +189,14 @@ app.post('/checkLoginForm', loginRegLimiter, (req, res) => {
 
 app.post('/findUser', commonLimiter, async (req, res) => {
     const data = req.body;
+
     if (data.loginInSearch.length > 0 && data.loginInSearch.length <= 20) {
         const resultSearch = await searchUser(
             data.loginInSearch,
             data.loginOfUser,
             connect
         );
+
         if (resultSearch && resultSearch.length) {
             res.status(200).json({ resultSearch });
         } else {
@@ -197,7 +207,9 @@ app.post('/findUser', commonLimiter, async (req, res) => {
 
 app.post('/sendMessage', messageLimiter, async (req, res) => {
     const tokenAuthorMessage = req.cookies.userAuthToken;
+
     const data = req.body;
+
     if ((data.withWhoChat && data.messageText, tokenAuthorMessage)) {
         const resultCreatedChat = await checkExistChat(
             tokenAuthorMessage,
@@ -205,6 +217,7 @@ app.post('/sendMessage', messageLimiter, async (req, res) => {
             data.messageText,
             connect
         );
+
         if (resultCreatedChat) {
             return res.status(200).json({});
         }
@@ -215,9 +228,11 @@ app.post('/sendMessage', messageLimiter, async (req, res) => {
 
 app.post('/getChatIdAndMessages', commonLimiter, async (req, res) => {
     const data = req.body;
+
     if (!req.cookies.userAuthToken || req.cookies.userAuthToken.length !== 36) {
         return res.status(404).json({ messages: [], error: 'uncorrect_token' });
     }
+
     getChatId(req.cookies.userAuthToken, data.withWho, connect, res);
 });
 

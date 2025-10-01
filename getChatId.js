@@ -5,7 +5,9 @@ async function getChatId(firstUserToken, secondUserLogin, connect, res) {
         'SELECT uuid_user FROM users WHERE login = ? LIMIT 1',
         [secondUserLogin]
     );
+
     const secondUserToken = rowSecondUserToken[0].uuid_user;
+
     if (rowSecondUserToken.length) {
         const [rows] = await connect.query(
             'SELECT chat_id FROM chats WHERE first_user_token = ? AND second_user_token = ? OR second_user_token = ? AND first_user_token = ? LIMIT 1',
@@ -27,9 +29,11 @@ async function getChatId(firstUserToken, secondUserLogin, connect, res) {
                         : false;
                 delete rowsMessagesChat[i].sender_uuid;
             }
+
             const statusOnlineUser = connectedUsersMap.has(rowSecondUserToken)
                 ? true
                 : false;
+
             return res.status(200).json({
                 messages: rowsMessagesChat,
                 status_online_user: statusOnlineUser,

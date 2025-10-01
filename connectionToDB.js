@@ -1,5 +1,6 @@
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
+
 dotenv.config();
 
 export function connectionToDB() {
@@ -14,6 +15,7 @@ export function connectionToDB() {
         timezone: 'Z',
         charset: 'utf8mb4_general_ci',
     });
+
     return connection;
 }
 

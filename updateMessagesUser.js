@@ -1,11 +1,12 @@
-import { connectedUsersMap } from './store/connectedUsers.js';
 import WebSocket from 'ws';
+import { connectedUsersMap } from './store/connectedUsers.js';
 
 async function updateMessagesUser(chatId, connect) {
     const [usersChat] = await connect.query(
         'SELECT first_user_token, second_user_token FROM chats WHERE chat_id = ? LIMIT 1',
         [chatId]
     );
+
     const [newMessages] = await connect.query(
         'SELECT message, sender_uuid FROM messages WHERE chat_id = ? ORDER BY id ASC LIMIT 25',
         [chatId]
@@ -17,6 +18,7 @@ async function updateMessagesUser(chatId, connect) {
             const webSocketBody = connectedUsersMap.get(
                 usersChat[0].first_user_token
             );
+
             const resultSendData = newMessages;
 
             for (let i = 0; i < resultSendData.length; i++) {
@@ -66,7 +68,6 @@ async function updateMessagesUser(chatId, connect) {
                 );
             }
         }
-
         //Send to second user (chat room)
     }
 }

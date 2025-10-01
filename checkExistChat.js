@@ -2,6 +2,7 @@ import { checkCorrectData } from './checkCorrectData.js';
 import { createNewChat } from './createNewChat.js';
 import { validateMessagesData } from './validateMessagesData.js';
 import { sendMessage } from './sendMessage.js';
+
 async function checkExistChat(
     tokenAuthorMessage,
     withWho,
