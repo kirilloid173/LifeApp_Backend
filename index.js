@@ -1,9 +1,10 @@
+// import cors from 'cors'; DEV
+// import https from 'https' DEV
+// import fs from 'fs'; DEV
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import cors from 'cors';
 import connectionToDB from './connectionToDB.js';
-import https from 'https';
-import fs from 'fs';
+import http from 'http';
 import { validateDate } from './validateLoginData.js';
 import { validateNewUser } from './createNewUser.js';
 import { checkCorrectToken } from './checkCorrectToken.js';
@@ -27,12 +28,15 @@ app.use(cookieParser());
 
 app.use(express.json());
 
-const options = {
-    key: fs.readFileSync('./cert/localhost-key.pem'),
-    cert: fs.readFileSync('./cert/localhost.pem'),
-};
+// const options = {
+//     key: fs.readFileSync('./cert/localhost-key.pem'),
+//     cert: fs.readFileSync('./cert/localhost.pem'),
+// };
 
-const server = https.createServer(options, app);
+// const server = https.createServer(options, app);
+// ONLY FOR DEV
+
+const server = http.createServer(app);
 
 const wss = new WebSocketServer({ server });
 
@@ -54,7 +58,7 @@ setInterval(() => {
 wss.on('connection', (ws, req) => {
     ws.isAlive = true;
 
-    const url = new URL(req.url, 'https://localhost');
+    const url = new URL(req.url, 'https://127.0.0.1');
 
     const tokenURL = url.searchParams.get('token');
 
@@ -119,12 +123,13 @@ try {
     process.exit(1);
 }
 
-app.use(
-    cors({
-        origin: 'https://localhost:5173',
-        credentials: true,
-    })
-);
+// app.use(
+//     cors({
+//         origin: 'https://localhost:5173',
+//         credentials: true,
+//     })
+// );
+// ONLY FOR DEBUG/DEV
 
 app.get('/checkAuthUser', commonLimiter, async (req, res) => {
     const userToken = req.cookies.userAuthToken;
