@@ -100,11 +100,13 @@ wss.on('connection', (ws, req) => {
         }
     });
 
-    ws.on('close', (code, reason) =>
-        console.log('Connection end, code -> ' + code + ' ' + reason)
-    );
+    // ws.on('close', (code, reason) =>
+    //     console.log('Connection end, code -> ' + code + ' ' + reason)
+    // );
+    // ONLY FOR DEBUG/DEV
 
-    console.log('Websocket connection is success');
+    // console.log('Websocket connection is success');
+    // ONLY FOR DEBUG/DEV
 });
 
 const connect = connectionToDB();
