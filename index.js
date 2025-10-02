@@ -28,14 +28,6 @@ app.use(cookieParser());
 
 app.use(express.json());
 
-// const options = {
-//     key: fs.readFileSync('./cert/localhost-key.pem'),
-//     cert: fs.readFileSync('./cert/localhost.pem'),
-// };
-
-// const server = https.createServer(options, app);
-// ONLY FOR DEV
-
 const server = http.createServer(app);
 
 const wss = new WebSocketServer({ server });
