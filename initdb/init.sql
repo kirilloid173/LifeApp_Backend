@@ -41,8 +41,9 @@ CREATE TABLE `messages` (
   CONSTRAINT `messages_ibfk_1` FOREIGN KEY (`chat_id`) REFERENCES `chats` (`chat_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE USER 'reader'@'%' IDENTIFIED BY 'scp173';
-GRANT SELECT ON life_app.* TO 'reader'@'%';
+-- CREATE USER 'reader'@'%' IDENTIFIED BY 'yourPassword';
+-- GRANT SELECT ON life_app.* TO 'reader'@'%';
+-- ONLY FOR ADMINER/DEV
 
 FLUSH PRIVILEGES;
 -- 2025-08-21 11:43:16 UTC
