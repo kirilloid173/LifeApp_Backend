@@ -43,9 +43,9 @@ async function validateNewUser(resultValidate, connect, dataInputs, res) {
 
                 res.cookie('userAuthToken', newUuid, {
                     httpOnly: true,
-                    secure: true,
+                    secure: false,
                     maxAge: 7 * 24 * 60 * 60 * 1000,
-                    sameSite: 'none',
+                    sameSite: 'strict',
                     path: '/',
                 });
 

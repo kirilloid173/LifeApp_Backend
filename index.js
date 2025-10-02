@@ -165,9 +165,9 @@ app.post('/deleteTokenAuth', commonLimiter, (req, res) => {
 
     res.clearCookie('userAuthToken', {
         httpOnly: true,
-        secure: true,
+        secure: false,
         maxAge: 7 * 24 * 60 * 60 * 1000,
-        sameSite: 'none',
+        sameSite: 'strict',
         path: '/',
     });
 

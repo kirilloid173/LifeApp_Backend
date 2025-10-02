@@ -3,9 +3,9 @@ import bcrypt from 'bcrypt';
 async function createTokenToUser(res, uuid_user) {
     res.cookie('userAuthToken', uuid_user, {
         httpOnly: true,
-        secure: true,
+        secure: false,
         maxAge: 7 * 24 * 60 * 60 * 1000,
-        sameSite: 'none',
+        sameSite: 'strict',
         path: '/',
     });
 
