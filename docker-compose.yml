@@ -50,6 +50,7 @@ services:
         container_name: nginx_service
         volumes:
             - ./build_frontend:/usr/share/nginx/html:ro # build Vite
+            # - ./own_site:/var/www/main_site:ro
             - ./nginx_conf/conf.d/default.conf:/etc/nginx/conf.d/default.conf # proxy for nginx
         ports:
             - '8080:80'
