@@ -209,3 +209,7 @@ docker compose up
 - Деплой на VPS или cloud-платформу
 - Автоматические тесты
 - CI/CD pipeline
+
+## Frontend часть приложения
+
+https://github.com/kirilloid173/LifeApp_Frontend
